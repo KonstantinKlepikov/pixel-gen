@@ -59,3 +59,18 @@ Current used:
 - [pixel-art-3.5L](https://huggingface.co/nerijs/pixel-art-3.5L) LoRa aimed to produce pixel perfect and grid aligned 128x128 outputs for Stable Diffusion 3.5 Large.
 - [pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5](https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5)
 - [more models](https://huggingface.co/models?other=pixel+art)
+
+## Кэш моделей
+
+При первом запуске генератора модели Hugging Face автоматически скачиваются в
+`infra/models/`. Последующие запуски используют этот локальный кэш без повторной
+загрузки уже имеющихся файлов. Каталог с весами исключён из Git.
+Файл модели удаления фона также загружается в `infra/models/rembg/` при первом
+использовании флага `-rmbg`.
+
+Для принудительного запуска без сетевых запросов после заполнения кэша:
+
+```bash
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+```
