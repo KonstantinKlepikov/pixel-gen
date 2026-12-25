@@ -171,4 +171,8 @@ results/
 !results/.gitkeep
 !exampales/.gitkeep
 research/howto/*.png
+
+# Downloaded model caches
+infra/models/*
+!infra/models/.gitkeep
 .github
