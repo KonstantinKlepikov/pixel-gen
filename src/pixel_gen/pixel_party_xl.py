@@ -9,6 +9,14 @@ from .constants import LORA_ID, MODEL_ID, MODELS_CACHE_PATH
 
 @lru_cache
 def get_pipe():
+    """
+    Get a cached DiffusionPipeline for the Pixel Party XL model
+    with LoRA adapters loaded.
+
+    Returns:
+        A DiffusionPipeline object configured with the Pixel Party XL model
+        and LoRA adapters.
+    """
     MODELS_CACHE_PATH.mkdir(parents=True, exist_ok=True)
     pipe = DiffusionPipeline.from_pretrained(
         MODEL_ID,

@@ -36,7 +36,7 @@ virtualenvs.prefer-active-python = true
 
 ## Run
 
-`generate --count=10 --steps=20 -pill --simple=12 -rmbg --model=PARTY --prompt="The small agressive robot with tentacles, big size, pixelart"`
+`generate --count=10 --steps=20 -pill --simple=12 -rmbg -outline -keep --model=PARTY --prompt="The small agressive robot with tentacles, big size, pixelart"`
 
 Flags:
 
@@ -44,9 +44,17 @@ Flags:
 - `--steps` Number of inference steps. Default to 8
 - `--cfg` How closely the model follows the prompt. Typically between 0.0 and 2.0. Default to 1.5. Default to 1.5
 - `-pill` Use PILL pixelating
+- `-keep` Save pixelated outputs at 104×104 instead of restoring the original image dimensions
 - `-rmbg` Remove background
 - `--simple` Number for PILL simplification pallete. Default to 1 (no changes)
+- `-outline` Add an outline to the final image variants
+- `--outline-width` Outline width in pixels. Default to 1
+- `--outline-color` Outline color in RGB or RGBA hexadecimal format. Default to `#000000`
 - `--model` Available Model (ART, PARTY). Default to ART.
+
+When `--outline` is enabled, the outline is applied after background removal, palette simplification, and the final pixelization step.
+Transparent backgrounds are preserved.
+For pixelated outputs, outline width is measured in pixel-art cells.
 
 Current used:
 
