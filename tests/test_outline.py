@@ -114,6 +114,9 @@ def test_parse_color_supports_rgb_and_rgba() -> None:
 
 
 def test_pixelate_can_keep_pixel_grid_size(tmp_path: Path) -> None:
+    """
+    Test that pixelate can keep the pixel grid size when requested.
+    """
     source_path = tmp_path / 'source.png'
     Image.new('RGBA', (208, 312)).save(source_path)
 
@@ -126,6 +129,9 @@ def test_pixelate_can_keep_pixel_grid_size(tmp_path: Path) -> None:
 
 
 def test_pixelate_preserves_original_size_by_default(tmp_path: Path) -> None:
+    """
+    Test that pixelate preserves the original size of the image by default.
+    """
     source_path = tmp_path / 'source.png'
     Image.new('RGBA', (208, 312)).save(source_path)
 
