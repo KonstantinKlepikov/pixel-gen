@@ -87,12 +87,15 @@ def generate(
         if rmbg:
             path_to_img = remove_bg(path_to_img=path_to_img)
             logger.info('Background removed')
+        if pill:
+            pixelate(path_to_img=path_to_img)
+            logger.info('Pixelated after background removal')
         if simple > 1:
             path_to_img = simplificate(path_to_img=path_to_img, num=simple)
             logger.info('Simplificated')
         if pill:
             pixelate(path_to_img=path_to_img)
-            logger.info('Pixelated')
+            logger.info('Pixelated after simplification')
 
 
 if __name__ == '__main__':
