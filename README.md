@@ -36,7 +36,7 @@ virtualenvs.prefer-active-python = true
 
 ## Run
 
-`generate --count=10 --steps=20 -pill --simple=12 -rmbg --model=PARTY --prompt="The small agressive robot with tentacles, pixelart"`
+`generate --count=10 --steps=20 -pill --simple=12 -rmbg --model=PARTY --prompt="The small agressive robot with tentacles, big size, pixelart"`
 
 Flags:
 
