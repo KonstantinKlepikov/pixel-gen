@@ -1,11 +1,13 @@
 import datetime
 from enum import Enum, member
 from pathlib import Path
+from typing import Any
 
 import click
 import torch
+from diffusers import AutoPipelineForImage2Image
 from loguru import logger
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .background import remove_bg
 from .constants import DEST_PATH, NEGATIVE_PROMPT
@@ -15,10 +17,46 @@ from .pixel_art_xl import get_pipe as art_pipe
 from .pixel_party_xl import get_pipe as party_pipe
 from .simplifying import simplificate
 
+INIT_IMAGE_SIZE = 1024
+
 
 class DiffusionModel(Enum):
     ART = member(art_pipe)
     PARTY = member(party_pipe)
+
+
+def _get_pipe(model: DiffusionModel):
+    """Return the callable pipe associated with the given diffusion model."""
+    return model.value()
+
+
+def _load_init_image(path_to_img: Path) -> Image.Image:
+    """Load an image from the given path and normalize it to RGB format."""
+    try:
+        with Image.open(path_to_img) as source:
+            normalized = ImageOps.exif_transpose(source).convert('RGBA')
+            background = Image.new('RGBA', normalized.size, (255, 255, 255, 255))
+            background.alpha_composite(normalized)
+            rgb_image = background.convert('RGB')
+            return ImageOps.pad(
+                rgb_image,
+                (INIT_IMAGE_SIZE, INIT_IMAGE_SIZE),
+                method=Image.Resampling.LANCZOS,
+                color='white',
+            )
+    except OSError as error:
+        raise click.BadParameter(
+            f'Cannot read image: {error}',
+            param_hint='--image',
+        ) from error
+
+
+def _get_generation_pipe(pipe, init_image: Image.Image | None) -> Any:
+    """Return the appropriate generation pipe based on whether
+    an initial image is provided."""
+    if init_image is None:
+        return pipe
+    return AutoPipelineForImage2Image.from_pipe(pipe)
 
 
 def _get_pixel_scale(
@@ -26,6 +64,7 @@ def _get_pixel_scale(
     pill: bool,
     keep_pixel_size: bool,
 ) -> int:
+    """Determine the pixel scale for the given image based on PILL settings."""
     if not pill or keep_pixel_size:
         return 1
 
@@ -130,9 +169,30 @@ def _postprocess(
     ),
     prompt='Your prompt',
 )
+@click.option(
+    '--image',
+    'path_to_init_image',
+    type=click.Path(
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+        path_type=Path,
+    ),
+    help='Optional seed image for image-to-image generation.',
+)
+@click.option(
+    '--strength',
+    type=click.FloatRange(min=0.0, max=1.0, min_open=True),
+    default=0.65,
+    show_default=True,
+    help='How strongly to transform the seed image. Only used with --image.',
+)
 def generate(
     count: int,
     prompt: str,
+    path_to_init_image: Path | None,
+    strength: float,
     steps: int,
     pill: bool,
     keep: bool,
@@ -152,8 +212,13 @@ def generate(
             message = f'Invalid value for --outline-color: {error}'
             raise click.UsageError(message) from error
 
-    pipe = model.value()
+    init_image = (
+        _load_init_image(path_to_init_image) if path_to_init_image is not None else None
+    )
+
+    pipe = _get_pipe(model)
     pipe.to(device='cuda', dtype=torch.float16)
+    generation_pipe = _get_generation_pipe(pipe, init_image)
 
     dt = f'{datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")}'
     p = DEST_PATH / dt
@@ -162,18 +227,39 @@ def generate(
     logger.add(p / 'gen.log')
     logger.info(f'Prompt: {prompt}')
     logger.info(f'Model: {model.name}')
+    if path_to_init_image is not None:
+        logger.info(f'Seed image: {path_to_init_image}')
+        logger.info(
+            f'Seed image size: {init_image.width}x{init_image.height}'
+            if init_image is not None
+            else 'Seed image size: unavailable'
+        )
     logger.info(
         'Parameters: '
         f'{count=}, {steps=}, {pill=}, {keep=}, {simple=}, {outline=}, '
-        f'{outline_width=}, {outline_color=}, {cfg=}'
+        f'{outline_width=}, {outline_color=}, {cfg=}, {strength=}'
     )
 
     for i in range(count):
-        image = pipe(
-            prompt=(prompt),
-            negative_prompt=NEGATIVE_PROMPT,
-            num_inference_steps=steps,
-            guidance_scale=cfg,
+        generation_args = {
+            'prompt': prompt,
+            'negative_prompt': NEGATIVE_PROMPT,
+            'num_inference_steps': steps,
+            'guidance_scale': cfg,
+        }
+        if init_image is not None:
+            effective_steps = int(steps * strength)
+            if effective_steps > 8:
+                logger.warning(
+                    'LCM image-to-image uses '
+                    f'{effective_steps} effective denoising steps; values above 8 '
+                    'may produce unstable output'
+                )
+            generation_args['image'] = init_image
+            generation_args['strength'] = strength
+
+        image = generation_pipe(
+            **generation_args,
         ).images[0]
 
         path_to_img = p / f'{i}.png'
