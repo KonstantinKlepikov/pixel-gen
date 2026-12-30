@@ -75,6 +75,54 @@ Flags:
 - `--outline-color` Outline color in RGB or RGBA hexadecimal format. Default to `#000000`
 - `--model` Available Model (ART, PARTY). Default to ART.
 
+## Animated sprites
+
+Animated sprite generation uses an ordered pose rig, SDXL ControlNet, and IP-Adapter.
+The first generated frame defines the character appearance. All remaining frames use
+it as a reference, while the pose rig controls movement.
+
+Create a YAML manifest with pose images of equal dimensions:
+
+```yaml
+name: walk
+fps: 8
+loop: true
+sprite_size: [64, 64]
+frames:
+  - pose: poses/walk_000.png
+    anchor: [512, 960]
+  - pose: poses/walk_001.png
+    anchor: [512, 960]
+  - pose: poses/walk_002.png
+    anchor: [512, 960]
+```
+
+Pose paths are relative to the manifest. The anchor is the registration point in
+pose-image coordinates, normally at the character's feet. Processed frames are
+aligned to the same bottom-center anchor. All frames share one quantized palette.
+
+Generate an animation:
+
+```bash
+generate-sprites \
+    --rig examples/animations/walk.yaml \
+    --prompt "small red-armored robot with a cannon, side view" \
+    --seed 42 \
+    --steps 8 \
+    --palette 16 \
+    -rmbg \
+    -outline
+```
+
+Use `--reference character.png` to skip generation of the base character and use an
+existing design for every frame. ControlNet pose strength and reference-image
+strength are configured independently with `--control-strength` and
+`--ip-adapter-scale`.
+
+Each run creates raw frames, processed frames, a spritesheet, and JSON metadata under
+`results/sprites_<timestamp>/`. The metadata includes dimensions, frame count, FPS,
+loop state, sheet columns, and per-frame anchors.
+
 When `--outline` is enabled, the outline is applied after background removal, palette simplification, and the final pixelization step.
 Transparent backgrounds are preserved.
 For pixelated outputs, outline width is measured in pixel-art cells.

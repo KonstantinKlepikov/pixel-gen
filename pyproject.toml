@@ -11,6 +11,7 @@ packages = [
 
 [tool.poetry.scripts]
 generate = "pixel_gen.pixgen:generate"
+generate-sprites = "pixel_gen.spritegen:generate_sprites"
 
 [tool.poetry.dependencies]
 python = ">=3.12, <4.0"
