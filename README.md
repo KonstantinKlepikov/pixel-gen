@@ -1,24 +1,8 @@
-# pixel=gen
+# pixel-gen
 
-Тестирую модели генерирующие пиксельные картинки.
+Now we generate a pixel images.
 
-## Как работать
-
-Склонируй репо.
-
-Запуск стека утилитой `make`
-
-- `make check` линтинг, mypy и тесты
-
-## Установка зависимостей в рабочую область
-
-Каждый из проектов использует свой интерпретатор. Если нуцжен линтинг - надо создать окружение для питона в папке каждого из двух генераторов.
-
-1. Перейти в область проекта pdfgenerator/aipgenerator (открыть новый терминал и выбрать область)
-2. Установить `poetry` окружение и подготовьте линтер. Для этого используй команду `poetry install --with dev --no-root`. pyproject.toml находится в корне проекта.
-3. Указать путь к bнтерпретатору в `.venv`. Перезапустить IDE.
-
-Лучший способ работы с проектом - подтянуть версию python через pyenv и сохранить настройки poetry в файле конфигураций внутри проекта. Тогда зависимости окружения будут сохранены в локальной папке внутри проекта. К примеру так:
+## Dependencies
 
 ```txt
 # .python-version
@@ -36,8 +20,6 @@ virtualenvs.prefer-active-python = true
 
 ## Run
 
-Пример
-
 ```bash
 generate \
     --count=3 \
@@ -47,13 +29,11 @@ generate \
     -rmbg \
     -outline \
     -keep \
-    --image=examples/robot01.jpeg \
+    --image=examples/robot_01.jpeg \
     --strength=0.65 \
     --model=PARTY \
     --prompt="The small agressive robot with weapon, big size, pixelart"
 ```
-
-Для генерации image-to-image передай затравочное изображение и степень его изменения:
 
 ```bash
 generate --image=examples/robot01.jpeg --strength=0.65 --prompt="The small agressive robot with tentacles, big size, pixelart"
@@ -74,6 +54,54 @@ Flags:
 - `--outline-width` Outline width in pixels. Default to 1
 - `--outline-color` Outline color in RGB or RGBA hexadecimal format. Default to `#000000`
 - `--model` Available Model (ART, PARTY). Default to ART.
+
+## Animated sprites
+
+Animated sprite generation uses an ordered pose rig, SDXL ControlNet, and IP-Adapter.
+The first generated frame defines the character appearance. All remaining frames use
+it as a reference, while the pose rig controls movement.
+
+Create a YAML manifest with pose images of equal dimensions:
+
+```yaml
+name: walk
+fps: 8
+loop: true
+sprite_size: [64, 64]
+frames:
+  - pose: poses/walk_000.png
+    anchor: [512, 960]
+  - pose: poses/walk_001.png
+    anchor: [512, 960]
+  - pose: poses/walk_002.png
+    anchor: [512, 960]
+```
+
+Pose paths are relative to the manifest. The anchor is the registration point in
+pose-image coordinates, normally at the character's feet. Processed frames are
+aligned to the same bottom-center anchor. All frames share one quantized palette.
+
+Generate an animation:
+
+```bash
+generate-sprites \
+    --rig examples/animations/walk.yaml \
+    --prompt "small red-armored robot with a cannon, side view" \
+    --seed 42 \
+    --steps 8 \
+    --palette 16 \
+    -rmbg \
+    -outline
+```
+
+Use `--reference character.png` to skip generation of the base character and use an
+existing design for every frame. ControlNet pose strength and reference-image
+strength are configured independently with `--control-strength` and
+`--ip-adapter-scale`.
+
+Each run creates raw frames, processed frames, a spritesheet, and JSON metadata under
+`results/sprites_<timestamp>/`. The metadata includes dimensions, frame count, FPS,
+loop state, sheet columns, and per-frame anchors.
 
 When `--outline` is enabled, the outline is applied after background removal, palette simplification, and the final pixelization step.
 Transparent backgrounds are preserved.
@@ -97,15 +125,17 @@ Current used:
 - [pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5](https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5)
 - [more models](https://huggingface.co/models?other=pixel+art)
 
-## Кэш моделей
+## Models cache
 
-При первом запуске генератора модели Hugging Face автоматически скачиваются в`infra/models/`. Последующие запуски используют этот локальный кэш без повторной
-загрузки уже имеющихся файлов. Каталог с весами исключён из Git. Файл модели удаления фона также загружается в `infra/models/rembg/` при первом
-использовании флага `-rmbg`.
+When the generator is run for the first time, Hugging Face models are automatically downloaded to `infra/models/`. Subsequent runs use this local cache, avoiding the need to re-download existing files. The directory containing the model weights is excluded from Git. The background removal model file is also downloaded to `infra/models/rembg/` the first time the `-rmbg` flag is used.
 
-Для принудительного запуска без сетевых запросов после заполнения кэша:
+To force execution without any network requests (once the cache has been populated):
 
 ```bash
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 ```
+
+## Check
+
+`make check`

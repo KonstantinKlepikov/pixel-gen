@@ -1,5 +1,4 @@
 import datetime
-from enum import Enum, member
 from pathlib import Path
 from typing import Any
 
@@ -9,20 +8,12 @@ from diffusers import AutoPipelineForImage2Image
 from loguru import logger
 from PIL import Image, ImageOps
 
-from .background import remove_bg
-from .constants import DEST_PATH, NEGATIVE_PROMPT
-from .outline import add_outline, parse_color
-from .pill_pixelating import PIXELATED_SIZE, pixelate
-from .pixel_art_xl import get_pipe as art_pipe
-from .pixel_party_xl import get_pipe as party_pipe
-from .simplifying import simplificate
-
-INIT_IMAGE_SIZE = 1024
-
-
-class DiffusionModel(Enum):
-    ART = member(art_pipe)
-    PARTY = member(party_pipe)
+from .constants import DEST_PATH, INIT_IMAGE_SIZE, NEGATIVE_PROMPT
+from .core.background import remove_bg
+from .core.outline import add_outline, parse_color
+from .core.pill_pixelating import PIXELATED_SIZE, pixelate
+from .core.simplifying import simplificate
+from .pipe import DiffusionModel
 
 
 def _get_pipe(model: DiffusionModel):

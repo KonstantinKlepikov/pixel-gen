@@ -33,14 +33,48 @@ def parse_color(value: str) -> tuple[int, int, int, int]:
     return channels[0], channels[1], channels[2], channels[3]
 
 
+def add_outline_image(
+    image: Image.Image,
+    color: tuple[int, int, int, int] = (0, 0, 0, 255),
+    width: int = 1,
+    pixel_scale: int = 1,
+) -> Image.Image:
+    """Add an external outline to an image.
+
+    Args:
+        image: Source image.
+        color: RGBA color of the outline.
+        width: Width of the outline.
+        pixel_scale: Scale factor for pixel art images.
+
+    Returns:
+        A new image with the outline applied.
+    """
+    if width < 1:
+        raise ValueError('outline width must be positive')
+    if pixel_scale < 1:
+        raise ValueError('pixel scale must be positive')
+
+    rgba_image = image.convert('RGBA')
+    alpha = rgba_image.getchannel('A')
+    output_width = width * pixel_scale
+    expanded_alpha = alpha.filter(ImageFilter.MaxFilter(output_width * 2 + 1))
+    outline_alpha = ImageChops.subtract(expanded_alpha, alpha)
+    color_alpha = Image.new('L', rgba_image.size, color[3])
+    outline_alpha = ImageChops.multiply(outline_alpha, color_alpha)
+
+    outline_image = Image.new('RGBA', rgba_image.size, color)
+    outline_image.putalpha(outline_alpha)
+    return Image.alpha_composite(outline_image, rgba_image)
+
+
 def add_outline(
     path_to_img: Path,
     color: tuple[int, int, int, int] = (0, 0, 0, 255),
     width: int = 1,
     pixel_scale: int = 1,
 ) -> Path:
-    """
-    Add an outline to the image at the specified path.
+    """Add an outline to an image file.
 
     Args:
         path_to_img: Path to the source image.
@@ -51,26 +85,8 @@ def add_outline(
     Returns:
         Path to the image with the added outline.
     """
-    if width < 1:
-        raise ValueError('outline width must be positive')
-    if pixel_scale < 1:
-        raise ValueError('pixel scale must be positive')
-
     output_path = path_to_img.with_name(f'{path_to_img.stem}_outline.png')
-
     with Image.open(path_to_img) as source:
-        image = source.convert('RGBA')
-
-    alpha = image.getchannel('A')
-    output_width = width * pixel_scale
-    expanded_alpha = alpha.filter(ImageFilter.MaxFilter(output_width * 2 + 1))
-    outline_alpha = ImageChops.subtract(expanded_alpha, alpha)
-    color_alpha = Image.new('L', image.size, color[3])
-    outline_alpha = ImageChops.multiply(outline_alpha, color_alpha)
-
-    outline_image = Image.new('RGBA', image.size, color)
-    outline_image.putalpha(outline_alpha)
-    result = Image.alpha_composite(outline_image, image)
+        result = add_outline_image(source, color, width, pixel_scale)
     result.save(output_path)
-
     return output_path

@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from diffusers import DiffusionPipeline, LCMScheduler
 
-from .constants import LORA_ID, MODEL_ID, MODELS_CACHE_PATH
+from ..constants import LORA_ID, MODEL_ID, MODELS_CACHE_PATH
 
 
 @lru_cache

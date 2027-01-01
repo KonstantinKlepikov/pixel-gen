@@ -1,0 +1,21 @@
+name: walk
+fps: 8
+loop: true
+sprite_size: [64, 64]
+frames:
+  - pose: poses/walk_000.png
+    anchor: [512, 925]
+  - pose: poses/walk_001.png
+    anchor: [512, 925]
+  - pose: poses/walk_002.png
+    anchor: [512, 925]
+  - pose: poses/walk_003.png
+    anchor: [512, 925]
+  - pose: poses/walk_004.png
+    anchor: [512, 925]
+  - pose: poses/walk_005.png
+    anchor: [512, 925]
+  - pose: poses/walk_006.png
+    anchor: [512, 925]
+  - pose: poses/walk_007.png
+    anchor: [512, 925]

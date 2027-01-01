@@ -2,7 +2,7 @@ from pathlib import Path
 
 from PIL import Image
 
-PIXELATED_SIZE = 104
+from ..constants import PIXELATED_SIZE
 
 
 def _resize_and_pixelate(
