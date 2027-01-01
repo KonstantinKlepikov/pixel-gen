@@ -9,4 +9,4 @@ help:
 
 # target: check - check flake8 and mypy
 check:
-	mypy src; mypy tests; flake8 src; flake8 tests
+	pytest; mypy src; mypy tests; flake8 src; flake8 tests

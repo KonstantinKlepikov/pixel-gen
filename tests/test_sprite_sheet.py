@@ -21,7 +21,14 @@ class TestSpriteSheet:
             path = tmp_path / f'frame_{index}.png'
             Image.new('RGBA', (4, 3), color).save(path)
             frame_paths.append(path)
-            pose_frames.append(PoseFrame(index, Image.new('RGB', (8, 8)), '', (4, 7)))
+            pose_frames.append(
+                PoseFrame(
+                    index=index,
+                    image=Image.new('RGB', (8, 8)),
+                    path='',
+                    anchor=(4, 7),
+                )
+            )
         rig = AnimationRig(
             name='walk',
             fps=12,

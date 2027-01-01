@@ -4,7 +4,7 @@ from functools import lru_cache
 import torch
 from diffusers import DiffusionPipeline, LCMScheduler, UNet2DConditionModel
 
-from .constants import LORA_ID, MODEL_ID, MODELS_CACHE_PATH
+from ..constants import LORA_ID, MODEL_ID, MODELS_CACHE_PATH
 
 
 @lru_cache

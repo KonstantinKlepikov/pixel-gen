@@ -19,7 +19,14 @@ class TestSpritePostprocess:
         pose_frames = []
         for index, anchor in enumerate(((1, 7), (6, 7), (3, 7))):
             pose = Image.new('RGB', size, (index, 0, 0))
-            pose_frames.append(PoseFrame(index, pose, f'pose_{index}.png', anchor))
+            pose_frames.append(
+                PoseFrame(
+                    index=index,
+                    image=pose,
+                    path=f'pose_{index}.png',
+                    anchor=anchor,
+                )
+            )
             frame = Image.new('RGBA', size, (0, 0, 0, 0))
             frame.putpixel(anchor, (255 - index * 40, 20, 20, 255))
             frames.append(frame)

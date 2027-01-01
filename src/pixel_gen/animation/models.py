@@ -1,11 +1,13 @@
-from dataclasses import dataclass
-
 from PIL import Image
+from pydantic import BaseModel, ConfigDict
+
+from pixel_gen.pipe import DiffusionModel
 
 
-@dataclass(frozen=True)
-class PoseFrame:
+class PoseFrame(BaseModel):
     """Describe one pose frame and its registration anchor."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
     index: int
     image: Image.Image
@@ -13,9 +15,10 @@ class PoseFrame:
     anchor: tuple[int, int]
 
 
-@dataclass(frozen=True)
-class AnimationRig:
+class AnimationRig(BaseModel):
     """Describe an animation rig loaded from a manifest."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
     name: str
     fps: int
@@ -24,9 +27,10 @@ class AnimationRig:
     frames: list[PoseFrame]
 
 
-@dataclass(frozen=True)
-class SpriteGenerationConfig:
+class SpriteGenerationConfig(BaseModel):
     """Describe model-independent sprite generation options."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
     prompt: str
     negative_prompt: str
@@ -36,4 +40,4 @@ class SpriteGenerationConfig:
     control_strength: float
     ip_adapter_scale: float = 0.7
     image: Image.Image | None = None
-    model: str = 'PARTY'
+    model: DiffusionModel = DiffusionModel.PARTY

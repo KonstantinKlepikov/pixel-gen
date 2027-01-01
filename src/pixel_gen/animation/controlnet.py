@@ -5,11 +5,13 @@ import torch
 from diffusers import ControlNetModel, StableDiffusionXLControlNetPipeline
 from PIL import Image
 
-from .models import SpriteGenerationConfig
+from pixel_gen.constants import (
+    CONTROLNET_MODEL_ID,
+    IP_ADAPTER_MODEL_ID,
+    IP_ADAPTER_WEIGHT,
+)
 
-CONTROLNET_MODEL_ID = 'thibaud/controlnet-openpose-sdxl-1.0'
-IP_ADAPTER_MODEL_ID = 'h94/IP-Adapter'
-IP_ADAPTER_WEIGHT = 'ip-adapter_sdxl.bin'
+from .models import SpriteGenerationConfig
 
 
 class ControlNetSpriteGenerator:
@@ -44,27 +46,41 @@ class ControlNetSpriteGenerator:
         self._ip_adapter_loaded = False
 
     def _get_pipe(self) -> Any:
+        """Get or create the SDXL ControlNet pipeline."""
         if self._pipe is not None:
             return self._pipe
         controlnet = ControlNetModel.from_pretrained(
             self.controlnet_model_id,
             torch_dtype=torch.float16,
-            variant='fp16',
             cache_dir=self.cache_dir,
         )
         self._pipe = StableDiffusionXLControlNetPipeline.from_pipe(
             self.base_pipe,
             controlnet=controlnet,
         )
-        self._pipe.to(device=self.device, dtype=torch.float16)
+        self._configure_memory(self._pipe)
         return self._pipe
+
+    def _configure_memory(self, pipe: Any) -> None:
+        """Configure memory optimizations for the pipeline."""
+        pipe.enable_vae_slicing()
+        pipe.enable_vae_tiling()
+        if self.device.startswith('cuda'):
+            pipe.enable_model_cpu_offload(device=self.device)
+            return
+        pipe.to(device=self.device, dtype=torch.float32)
 
     def _load_reference_adapter(
         self,
         pipe: Any,
         scale: float,
     ) -> None:
+        """
+        Load the IP-Adapter reference model if not already loaded
+        and set its scale.
+        """
         if not self._ip_adapter_loaded:
+            pipe.disable_attention_slicing()
             pipe.load_ip_adapter(
                 self.ip_adapter_model_id,
                 subfolder='sdxl_models',
@@ -72,6 +88,8 @@ class ControlNetSpriteGenerator:
                 cache_dir=self.cache_dir,
             )
             self._ip_adapter_loaded = True
+            if self.device.startswith('cuda'):
+                pipe.enable_model_cpu_offload(device=self.device)
         pipe.set_ip_adapter_scale(scale)
 
     def generate(

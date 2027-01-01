@@ -5,7 +5,7 @@ from functools import lru_cache
 from PIL import Image
 from rembg import new_session, remove
 
-from .constants import MODELS_CACHE_PATH
+from ..constants import MODELS_CACHE_PATH
 
 
 @lru_cache

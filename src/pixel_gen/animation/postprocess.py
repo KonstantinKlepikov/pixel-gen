@@ -3,12 +3,13 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 
-from ..background import remove_bg
-from ..outline import add_outline_image
+from ..core.background import remove_bg
+from ..core.outline import add_outline_image
 from .models import AnimationRig, PoseFrame
 
 
 def _remove_background(image: Image.Image, work_dir: Path) -> Image.Image:
+    """Remove the background from an image using the specified working directory."""
     source_path = work_dir / 'source.png'
     image.save(source_path)
     result_path = remove_bg(source_path)
@@ -21,6 +22,7 @@ def _align_frame(
     pose_frame: PoseFrame,
     sprite_size: tuple[int, int],
 ) -> Image.Image:
+    """Align a generated frame to the pose frame using the sprite size."""
     resized = image.convert('RGBA').resize(
         sprite_size,
         Image.Resampling.LANCZOS,
@@ -45,6 +47,7 @@ def _apply_shared_palette(
     frames: list[Image.Image],
     colors: int,
 ) -> list[Image.Image]:
+    """Apply a shared color palette to all frames for consistent coloring."""
     if colors <= 1:
         return frames
 

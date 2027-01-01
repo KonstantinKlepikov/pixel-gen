@@ -3,10 +3,10 @@ from unittest.mock import Mock, call, patch
 
 from PIL import Image
 
-from pixel_gen.outline import add_outline, parse_color
-from pixel_gen.pill_pixelating import pixelate
+from pixel_gen.core.outline import add_outline, parse_color
+from pixel_gen.core.pill_pixelating import pixelate
+from pixel_gen.core.simplifying import simplificate
 from pixel_gen.pixgen import _postprocess
-from pixel_gen.simplifying import simplificate
 
 
 def test_add_outline_preserves_source_pixels_and_adds_external_border(

@@ -11,8 +11,9 @@ from .animation.postprocess import process_sprite_frames
 from .animation.rig import AnimationRigError, load_rig
 from .animation.spritesheet import save_sprite_sheet
 from .constants import DEST_PATH, MODELS_CACHE_PATH, NEGATIVE_PROMPT
-from .outline import parse_color
-from .pixgen import DiffusionModel, _get_pipe, _load_init_image
+from .core.outline import parse_color
+from .pipe import DiffusionModel
+from .pixgen import _get_pipe, _load_init_image
 
 
 @click.command()
@@ -129,7 +130,7 @@ def generate_sprites(
         _load_init_image(reference_path) if reference_path is not None else None
     )
     timestamp = datetime.datetime.now().strftime('%Y-%m-%d_%H:%M:%S')
-    output_dir = DEST_PATH / f'sprites_{timestamp}'
+    output_dir = DEST_PATH / f'{timestamp}_sprites'
     output_dir.mkdir(parents=True)
     logger.add(output_dir / 'gen.log')
     logger.info(f'Rig: {rig_path}')
@@ -146,7 +147,7 @@ def generate_sprites(
         control_strength=control_strength,
         ip_adapter_scale=ip_adapter_scale,
         image=reference_image,
-        model=model.name,
+        model=model,
     )
     backend = ControlNetSpriteGenerator(
         base_pipe=_get_pipe(model),

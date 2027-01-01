@@ -23,6 +23,7 @@ def _save_frame(
     output_dir: Path,
     index: int,
 ) -> None:
+    """Save a single frame to the output directory."""
     output_dir.mkdir(parents=True, exist_ok=True)
     image.save(output_dir / f'frame_{index:03d}.png')
 

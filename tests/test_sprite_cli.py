@@ -15,8 +15,19 @@ class TestSpriteCli:
         """Test that CLI connects generation, processing, and sheet output."""
         rig_path = tmp_path / 'walk.yaml'
         rig_path.write_text('name: walk', encoding='utf-8')
-        pose_frame = PoseFrame(0, Image.new('RGB', (8, 8)), 'pose.png', (4, 7))
-        rig = AnimationRig('walk', 8, True, (4, 4), [pose_frame])
+        pose_frame = PoseFrame(
+            index=0,
+            image=Image.new('RGB', (8, 8)),
+            path='pose.png',
+            anchor=(4, 7),
+        )
+        rig = AnimationRig(
+            name='walk',
+            fps=8,
+            loop=True,
+            sprite_size=(4, 4),
+            frames=[pose_frame],
+        )
         generated = Image.new('RGB', (8, 8))
         processed_path = tmp_path / 'processed.png'
         sheet_path = tmp_path / 'walk.png'

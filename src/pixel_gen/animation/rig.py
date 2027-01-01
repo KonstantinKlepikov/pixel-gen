@@ -12,6 +12,7 @@ class AnimationRigError(ValueError):
 
 
 def _as_pair(value: Any, field_name: str) -> tuple[int, int]:
+    """Convert a value to a pair of integers, validating the input."""
     if not isinstance(value, list) or len(value) != 2:
         raise AnimationRigError(f'{field_name} must contain two integers')
     if any(not isinstance(item, int) or isinstance(item, bool) for item in value):
@@ -20,6 +21,7 @@ def _as_pair(value: Any, field_name: str) -> tuple[int, int]:
 
 
 def _load_image(path: Path, index: int) -> Image.Image:
+    """Load an image from the specified path, validating its existence and format."""
     try:
         with Image.open(path) as source:
             return source.convert('RGB')
@@ -32,6 +34,7 @@ def _parse_frame(
     index: int,
     manifest_path: Path,
 ) -> PoseFrame:
+    """Parse and validate a single frame entry from the manifest."""
     if not isinstance(value, dict):
         raise AnimationRigError(f'frames[{index}] must be a mapping')
     pose = value.get('pose')
@@ -47,6 +50,7 @@ def _parse_frame(
 
 
 def _load_manifest(path: Path) -> dict[str, Any]:
+    """Load and validate the YAML animation rig manifest."""
     try:
         data: Any = yaml.safe_load(path.read_text(encoding='utf-8'))
     except OSError as error:
@@ -61,6 +65,7 @@ def _load_manifest(path: Path) -> dict[str, Any]:
 def _parse_manifest_header(
     data: dict[str, Any],
 ) -> tuple[str, int, bool, list[Any], tuple[int, int]]:
+    """Parse and validate the header section of the animation rig manifest."""
     name = data.get('name')
     fps = data.get('fps')
     loop = data.get('loop')
@@ -99,4 +104,10 @@ def load_rig(path: Path) -> AnimationRig:
     reference_size = frames[0].image.size
     if any(frame.image.size != reference_size for frame in frames):
         raise AnimationRigError('All pose images must have the same size')
-    return AnimationRig(name, fps, loop, sprite_size, frames)
+    return AnimationRig(
+        name=name,
+        fps=fps,
+        loop=loop,
+        sprite_size=sprite_size,
+        frames=frames,
+    )

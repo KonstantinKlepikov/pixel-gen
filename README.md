@@ -1,24 +1,8 @@
-# pixel=gen
+# pixel-gen
 
-Тестирую модели генерирующие пиксельные картинки.
+Now we generate a pixel images.
 
-## Как работать
-
-Склонируй репо.
-
-Запуск стека утилитой `make`
-
-- `make check` линтинг, mypy и тесты
-
-## Установка зависимостей в рабочую область
-
-Каждый из проектов использует свой интерпретатор. Если нуцжен линтинг - надо создать окружение для питона в папке каждого из двух генераторов.
-
-1. Перейти в область проекта pdfgenerator/aipgenerator (открыть новый терминал и выбрать область)
-2. Установить `poetry` окружение и подготовьте линтер. Для этого используй команду `poetry install --with dev --no-root`. pyproject.toml находится в корне проекта.
-3. Указать путь к bнтерпретатору в `.venv`. Перезапустить IDE.
-
-Лучший способ работы с проектом - подтянуть версию python через pyenv и сохранить настройки poetry в файле конфигураций внутри проекта. Тогда зависимости окружения будут сохранены в локальной папке внутри проекта. К примеру так:
+## Dependencies
 
 ```txt
 # .python-version
@@ -36,8 +20,6 @@ virtualenvs.prefer-active-python = true
 
 ## Run
 
-Пример
-
 ```bash
 generate \
     --count=3 \
@@ -47,13 +29,11 @@ generate \
     -rmbg \
     -outline \
     -keep \
-    --image=examples/robot01.jpeg \
+    --image=examples/robot_01.jpeg \
     --strength=0.65 \
     --model=PARTY \
     --prompt="The small agressive robot with weapon, big size, pixelart"
 ```
-
-Для генерации image-to-image передай затравочное изображение и степень его изменения:
 
 ```bash
 generate --image=examples/robot01.jpeg --strength=0.65 --prompt="The small agressive robot with tentacles, big size, pixelart"
@@ -145,15 +125,17 @@ Current used:
 - [pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5](https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5)
 - [more models](https://huggingface.co/models?other=pixel+art)
 
-## Кэш моделей
+## Models cache
 
-При первом запуске генератора модели Hugging Face автоматически скачиваются в`infra/models/`. Последующие запуски используют этот локальный кэш без повторной
-загрузки уже имеющихся файлов. Каталог с весами исключён из Git. Файл модели удаления фона также загружается в `infra/models/rembg/` при первом
-использовании флага `-rmbg`.
+When the generator is run for the first time, Hugging Face models are automatically downloaded to `infra/models/`. Subsequent runs use this local cache, avoiding the need to re-download existing files. The directory containing the model weights is excluded from Git. The background removal model file is also downloaded to `infra/models/rembg/` the first time the `-rmbg` flag is used.
 
-Для принудительного запуска без сетевых запросов после заполнения кэша:
+To force execution without any network requests (once the cache has been populated):
 
 ```bash
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 ```
+
+## Check
+
+`make check`

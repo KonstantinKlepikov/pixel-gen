@@ -5,6 +5,7 @@ from PIL import Image
 
 from pixel_gen.animation.generator import generate_sprite_frames
 from pixel_gen.animation.models import AnimationRig, PoseFrame, SpriteGenerationConfig
+from pixel_gen.pipe import DiffusionModel
 
 
 class TestSpriteGeneration:
@@ -22,7 +23,12 @@ class TestSpriteGeneration:
             loop=True,
             sprite_size=(4, 4),
             frames=[
-                PoseFrame(index, pose, f'pose_{index}.png', (4, 7))
+                PoseFrame(
+                    index=index,
+                    image=pose,
+                    path=f'pose_{index}.png',
+                    anchor=(4, 7),
+                )
                 for index, pose in enumerate(poses)
             ],
         )
@@ -42,6 +48,7 @@ class TestSpriteGeneration:
 
         assert frames == generated
         assert reference is generated[0]
+        assert config.model is DiffusionModel.PARTY
         assert backend.generate.call_count == 3
         assert backend.generate.call_args_list[0].kwargs['reference'] is None
         assert backend.generate.call_args_list[1].kwargs['reference'] is reference
